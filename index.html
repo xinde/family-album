@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家庭相册 - 温暖回忆</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #2d3436;
+            font-size: 2.8rem;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #636e72;
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+        }
+
+        .albums {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .album-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .album-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2d3436;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .photo-item {
+            aspect-ratio: 1;
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .photo-item:hover {
+            transform: scale(1.05);
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #dfe6e9 0%, #b2bec3 100%);
+            color: #636e72;
+            font-size: 3rem;
+        }
+
+        .photo-placeholder span {
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+
+        .photo-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            color: white;
+            padding: 30px 10px 10px;
+            font-size: 0.9rem;
+        }
+
+        .add-section {
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .add-section h2 {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: #2d3436;
+        }
+
+        .add-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .form-row input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #dfe6e9;
+            border-radius: 12px;
+            font-size: 1.1rem;
+        }
+
+        .form-row input:focus {
+            outline: none;
+            border-color: #e17055;
+        }
+
+        .add-btn {
+            padding: 15px;
+            background: linear-gradient(135deg, #e17055 0%, #d63031 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.02);
+        }
+
+        /* 大图预览 */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .lightbox.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .lightbox-img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            font-size: 3rem;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .lightbox-close:hover {
+            transform: scale(1.2);
+        }
+
+        .lightbox-caption {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 4rem;
+            color: white;
+            cursor: pointer;
+            padding: 20px;
+            transition: transform 0.2s;
+        }
+
+        .lightbox-nav:hover {
+            transform: translateY(-50%) scale(1.2);
+        }
+
+        .lightbox-prev { left: 20px; }
+        .lightbox-next { right: 20px; }
+
+        /* 祝福语 */
+        .blessing {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .blessing-text {
+            font-size: 2rem;
+            color: #e17055;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+    <h1>📸 家庭相册</h1>
+    <p class="subtitle">记录美好回忆</p>
+
+    <div class="blessing">
+        <div class="blessing-text">💕 家是最温暖的港湾 💕</div>
+    </div>
+
+    <div class="albums" id="albums">
+        <!-- 默认相册：全家福 -->
+        <div class="album-card">
+            <div class="album-title">👨‍👩‍👧‍👦 全家福</div>
+            <div class="photo-grid" id="familyAlbum">
+                <div class="photo-item" onclick="openLightbox(0)">
+                    <div class="photo-placeholder">📷<span>添加照片</span></div>
+                </div>
+                <div class="photo-item" onclick="openLightbox(1)">
+                    <div class="photo-placeholder">🎂<span>生日聚会</span></div>
+                </div>
+                <div class="photo-item" onclick="openLightbox(2)">
+                    <div class="photo-placeholder">🎉<span>节日庆祝</span></div>
+                </div>
+                <div class="photo-item" onclick="openLightbox(3)">
+                    <div class="photo-placeholder">🌸<span>春天出游</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 默认相册：旅行回忆 -->
+        <div class="album-card">
+            <div class="album-title">✈️ 旅行回忆</div>
+            <div class="photo-grid" id="travelAlbum">
+                <div class="photo-item" onclick="openLightbox(4)">
+                    <div class="photo-placeholder">🏖️<span>海边度假</span></div>
+                </div>
+                <div class="photo-item" onclick="openLightbox(5)">
+                    <div class="photo-placeholder">⛰️<span>登山远足</span></div>
+                </div>
+                <div class="photo-item" onclick="openLightbox(6)">
+                    <div class="photo-placeholder">🏯<span>古镇游玩</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="add-section">
+        <h2>➕ 创建新相册</h2>
+        <div class="add-form">
+            <div class="form-row">
+                <input type="text" id="albumName" placeholder="相册名称（如：孙子成长记录）">
+                <input type="text" id="albumIcon" placeholder="图标（如：👶）" value="📷">
+            </div>
+            <button class="add-btn" onclick="addAlbum()">创建相册</button>
+        </div>
+    </div>
+
+    <!-- 大图预览 -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-close" onclick="closeLightbox()">×</div>
+        <div class="lightbox-nav lightbox-prev" onclick="prevPhoto()">‹</div>
+        <div class="lightbox-nav lightbox-next" onclick="nextPhoto()">›</div>
+        <img class="lightbox-img" id="lightboxImg" src="" alt="">
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+
+    <script>
+        // 模拟照片数据（实际使用时替换为真实图片URL）
+        const photos = [
+            { src: '', caption: '全家福 - 2024年春节' },
+            { src: '', caption: '生日聚会 - 幸福的笑容' },
+            { src: '', caption: '节日庆祝 - 团圆时刻' },
+            { src: '', caption: '春天出游 - 踏青时光' },
+            { src: '', caption: '海边度假 - 清凉夏日' },
+            { src: '', caption: '登山远足 - 亲近自然' },
+            { src: '', caption: '古镇游玩 - 历史文化' }
+        ];
+
+        let currentIndex = 0;
+
+        function openLightbox(index) {
+            currentIndex = index;
+            const photo = photos[index];
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightboxImg');
+            const caption = document.getElementById('lightboxCaption');
+            
+            // 如果没有真实图片，显示占位提示
+            if (!photo.src) {
+                img.style.display = 'none';
+                caption.innerHTML = photo.caption + '<br><span style="font-size:1rem;opacity:0.7">（点击右上角添加照片）</span>';
+            } else {
+                img.style.display = 'block';
+                img.src = photo.src;
+                caption.textContent = photo.caption;
+            }
+            
+            lightbox.classList.add('active');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+        }
+
+        function prevPhoto() {
+            currentIndex = (currentIndex - 1 + photos.length) % photos.length;
+            openLightbox(currentIndex);
+        }
+
+        function nextPhoto() {
+            currentIndex = (currentIndex + 1) % photos.length;
+            openLightbox(currentIndex);
+        }
+
+        // 键盘导航
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('lightbox').classList.contains('active')) return;
+            
+            if (e.key === 'ArrowLeft') prevPhoto();
+            if (e.key === 'ArrowRight') nextPhoto();
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        // 点击背景关闭
+        document.getElementById('lightbox').addEventListener('click', (e) => {
+            if (e.target.id === 'lightbox') closeLightbox();
+        });
+
+        // 添加相册
+        function addAlbum() {
+            const name = document.getElementById('albumName').value;
+            const icon = document.getElementById('albumIcon').value;
+
+            if (!name) {
+                alert('请输入相册名称！');
+                return;
+            }
+
+            const div = document.createElement('div');
+            div.className = 'album-card';
+            div.innerHTML = `
+                <div class="album-title">${icon} ${name}</div>
+                <div class="photo-grid">
+                    <div class="photo-item" onclick="openLightbox(${photos.length})">
+                        <div class="photo-placeholder">➕<span>添加照片</span></div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('albums').appendChild(div);
+
+            // 添加空照片数据
+            photos.push({ src: '', caption: name });
+
+            // 清空表单
+            document.getElementById('albumName').value = '';
+        }
+    </script>
+</body>
+</html>
